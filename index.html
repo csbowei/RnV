@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RnV: Reconstruct and Verify · One-Step Diffusion for High-Fidelity Makeup Transfer</title>
+  <meta name="description" content="RnV is a one-step makeup transfer framework that supervises its pure-noise inference output directly through real-reference reconstruction and a Selective De-Makeup Identity constraint.">
+  <meta property="og:title" content="RnV: Reconstruct and Verify">
+  <meta property="og:description" content="One-step diffusion for high-fidelity makeup transfer. 0.63 s at 512², 8.6–18.1× faster than same-resolution diffusion baselines.">
+  <meta property="og:url" content="https://csbowei.github.io/RnV/">
+  <meta property="og:image" content="https://csbowei.github.io/RnV/static/images/figures/teaser.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">R<i>n</i>V</a>
+    <div class="nav-right">
+      <div class="links">
+        <a href="#showcase-2k">Showcase</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Comparison</a><a href="#quantitative">Evaluation</a><a href="#bibtex">Citation</a>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24"><path d="M20.4 14.8A8.5 8.5 0 0 1 9.2 3.6a8.5 8.5 0 1 0 11.2 11.2z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="hero-bg" id="mosaic" aria-hidden="true"></div>
+  <div class="hero-in wrap">
+    <h1><span class="ini">R</span>econstruct<br>a<span class="ini">n</span>d <span class="ini">V</span>erify</h1>
+    <p class="subtitle">One-Step Diffusion for High-Fidelity <span class="u">Makeup Transfer</span></p>
+
+    <div class="authors">
+      <span>Bo Wei<sup>1*</sup></span><span><a href="https://scholar.google.com/citations?user=wLTXeNwAAAAJ&hl=en&oi=ao" target="_blank" rel="noopener">Xianhui Lin</a><sup>2†</sup></span><span>Yi Dong<sup>2</sup></span><span>Xing Liu<sup>2</sup></span><span>Hong Gu<sup>2</sup></span><i class="br"></i>
+      <span><a href="https://scholar.google.com/citations?hl=en&user=tmT_voUAAAAJ" target="_blank" rel="noopener">Xiaoming Li</a><sup>3</sup></span><span><a href="https://scholar.google.com/citations?hl=en&user=x3X-qysAAAAJ" target="_blank" rel="noopener">Xiaopeng Hong</a><sup>1</sup></span><span><a href="https://scholar.google.com/citations?hl=en&user=rUOpCEYAAAAJ" target="_blank" rel="noopener">Wangmeng Zuo</a><sup>1✉</sup></span>
+    </div>
+    <div class="affil">
+      <span><sup>1</sup>Harbin Institute of Technology</span><span><sup>2</sup>vivo BlueImage Lab</span><span><sup>3</sup>Nanjing University</span>
+    </div>
+    <div class="notes"><span>* Work done during an internship at vivo BlueImage Lab</span><span>† Project lead</span><span>✉ Corresponding author</span></div>
+
+    <div class="btns">
+      <a class="btn" aria-disabled="true" title="arXiv paper coming soon"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 2v6h6"/></svg>Paper <small class="soon">Soon</small></a>
+      <a class="btn" href="https://github.com/csbowei/RnV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Code</a>
+      <a class="btn" href="https://huggingface.co/csbowei/RnV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3L12 2.5z"/><path d="M3.5 7.3L12 12.1l8.5-4.8M12 12.1v9.4"/></svg>Models</a>
+      <a class="btn" href="https://huggingface.co/spaces/csbowei/RnV-Makeup-Transfer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M10 8.5v5l4.2-2.5zM8 21h8M12 17v4"/></svg>Demo</a>
+    </div>
+  </div>
+  <a class="scroll" href="#numbers">Scroll</a>
+</header>
+
+<!-- ================= NUMBERS ================= -->
+<div class="wrap figures" id="numbers">
+  <div class="fig rv"><b>0.63<sup>s</sup></b><span>per 512² portrait, 8.6–18.1× faster than same-resolution diffusion baselines</span></div>
+  <div class="fig rv"><b>9.28<sup>/10</sup></b><span>makeup fidelity judged by Gemini, highest among 13 methods</span></div>
+  <div class="fig rv"><b>1<sup>st</sup></b><span>for makeup similarity in a blind user study of 8 methods</span></div>
+</div>
+
+<!-- ================= 2K SHOWCASE ================= -->
+<section class="sec" id="showcase-2k"><div class="wrap">
+  <div class="head rv">
+    <div class="eyebrow">2048 × 2048 · 1 NFE · 12.63 s</div>
+    <h2>One-step <em>2K synthesis</em></h2>
+    <p>Synthesized directly at 2048 × 2048 in a single forward pass. Drag the divider to compare with the source; hover the inputs or toggle the 2.6× loupe to inspect fine cosmetic textures.</p>
+  </div>
+
+  <div class="hd-carousel rv">
+    <button class="hd-nav" id="hdPrev" type="button" aria-label="Previous 2K case" title="Previous case">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+
+    <div class="hd-stage" id="hdStage">
+      <div class="hd-inputs">
+        <figure>
+          <div class="hd-im" id="hdSrcWrap" data-zoom="2.6" data-label="Source · 2048²">
+            <img id="hdSrc" src="static/images/selected/01/source.jpg" alt="2K source portrait">
+            <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8M11 8v6M8 11h6"/></svg></span>
+          </div>
+          <figcaption><span>Source</span><i>2048²</i></figcaption>
+        </figure>
+        <figure>
+          <div class="hd-im" id="hdRefWrap" data-zoom="2.6" data-label="Reference · 2048²">
+            <img id="hdRef" src="static/images/selected/01/reference.jpg" alt="2K reference portrait">
+            <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8M11 8v6M8 11h6"/></svg></span>
+          </div>
+          <figcaption><span>Reference</span><i>2048²</i></figcaption>
+        </figure>
+      </div>
+
+      <div class="hd-main">
+        <div class="cmp hd-cmp" data-cmp id="hdCmp">
+          <img class="base" id="hdBase" src="static/images/selected/01/source.jpg" alt="2K source">
+          <div class="cmp-top"><img id="hdOut" src="static/images/selected/01/ours.jpg" alt="RnV 2K result"></div>
+          <div class="cmp-handle"></div>
+          <span class="tag l">Source</span>
+          <span class="tag r">RnV · 2K</span>
+        </div>
+        <div class="hd-meta">
+          <span class="hd-count" id="hdCount"><b>01</b> / 07 · Native 2048² · 1 NFE</span>
+          <div class="hd-actions">
+            <button type="button" class="hd-btn" id="hdLoupeBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8M11 8v6M8 11h6"/></svg>2.6× Loupe
+            </button>
+            <button type="button" class="hd-btn" id="hdFullBtn">
+              <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full 2K
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="hd-nav" id="hdNext" type="button" aria-label="Next 2K case" title="Next case">
+      <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="hd-thumbs rv" id="hdThumbs"></div>
+</div></section>
+
+<!-- ================= TEASER: STYLE EXPLORER ================= -->
+<section class="sec sec-sep" id="teaser"><div class="wrap">
+  <div class="head rv"><div class="eyebrow">Interactive results</div><h2>One face, <em>many looks</em></h2><p>Pick any bare-faced source on the left and any reference look on the right. Every combination is synthesized in a single forward pass; drag the divider to compare with the source.</p></div>
+  <div class="atelier">
+    <span class="eyebrow lab-l">Source</span><span class="eyebrow lab-r">Reference</span>
+    <div class="grid-pick rv" id="facePick"></div>
+    <div class="cmp big rv" data-cmp id="exCmp">
+      <img class="base" id="exBase" alt="source">
+      <div class="cmp-top"><img id="exOut" alt="RnV result"></div>
+      <div class="cmp-handle"></div>
+      <span class="tag l">Source</span><span class="tag r">RnV</span>
+    </div>
+    <div class="grid-pick rv" id="lookPick"></div>
+  </div>
+</div></section>
+
+<!-- ================= ABSTRACT ================= -->
+<section class="sec alt" id="abstract"><div class="wrap narrow">
+  <div class="head rv"><div class="eyebrow">Abstract</div></div>
+  <p class="abstract rv">
+    Makeup transfer aims to render the makeup of a reference portrait onto a source face while preserving source identity, pose, expression, and background.
+    Without paired ground truth, existing diffusion methods mainly rely on synthetic paired targets or intermediate training proxies, limiting transfer fidelity or detaching supervision from test-time generation.
+    We present <b>RnV</b>, a one-step makeup transfer framework that predicts the transferred portrait from pure noise and supervises this inference output directly.
+    To capture fine colors, textures, and local patterns without synthetic transfer targets, RnV performs <em class="acc">real-reference reconstruction</em>, using the transferred output to recover the real reference from its de-makeup version.
+    However, reference reconstruction alone permits identity drift, whereas directly pulling the transferred output toward the bare-faced source penalizes valid heavy cosmetics.
+    We therefore propose a <em class="acc">Selective De-Makeup Identity (SDI)</em> constraint, which evaluates identity similarity with the source after removing makeup from the output and penalizes only samples below a tolerance threshold.
+    Requiring no pre-synthesized pair targets also enables online source–reference pairing during training.
+    Across four benchmarks and a user study, RnV achieves state-of-the-art makeup fidelity and high visual quality while preserving source identity and background in 0.63 s at 512², running 8.6–18.1× faster than same-resolution diffusion baselines.
+  </p>
+</div></section>
+
+<!-- ================= METHOD ================= -->
+<section class="sec" id="method"><div class="wrap">
+  <div class="head rv"><div class="eyebrow">Method</div><h2>Reconstruct the reference, <em>verify the source</em></h2>
+    <p>No photograph exists of the source wearing the reference look. RnV supervises its one-step output with the two inputs alone: the output must reconstruct the reference and be verified as the source.</p></div>
+
+  <div class="duo">
+    <div class="card rv">
+      <div class="no">i.</div><h3>Reconstruct the reference</h3>
+      <p>Re-applying the output <i>ŷ</i> onto the de-makeup reference <i>D</i>(<i>r</i>) must recover the real reference. Since <i>D</i>(<i>r</i>) carries no cosmetics, every color, texture, and pattern has to live in <i>ŷ</i>.</p>
+      <div class="eq">$$\hat{r}=T_\theta\big(D(r),\hat{y}\big)\approx r$$$$\mathcal{L}_{\mathrm{rec}}=\lVert\hat{z}_r-z_r\rVert_2^2+\lambda_{\mathrm{lp}}\,\mathrm{LPIPS}(\hat{r},r)$$</div>
+      <div class="trio"><figure><img src="static/images/method/d_r.jpg" alt=""><figcaption>D(r)</figcaption></figure><span>+</span><figure><img src="static/images/method/y_hat.jpg" alt=""><figcaption>ŷ</figcaption></figure><span>→</span><figure><img src="static/images/method/r_hat.jpg" alt=""><figcaption>r̂ ≈ r</figcaption></figure></div>
+    </div>
+    <div class="card rv">
+      <div class="no">ii.</div><h3>Verify the source</h3>
+      <p>Identity is measured after removing makeup from the output and penalized only below a tolerance τ, so heavy cosmetics are never mistaken for a different face.</p>
+      <div class="eq">$$\mathrm{sim}(\hat{y},s)=\cos\!\big(\phi(D(\hat{y})),\phi(s)\big)$$$$\mathcal{L}_{\mathrm{sdi}}=\max\big(0,\tau-\mathrm{sim}(\hat{y},s)\big)$$</div>
+      <div class="trio"><figure><img src="static/images/method/y_hat.jpg" alt=""><figcaption>ŷ</figcaption></figure><span>→</span><figure><img src="static/images/method/d_y_hat.jpg" alt=""><figcaption>D(ŷ)</figcaption></figure><span>≡</span><figure><img src="static/images/method/s.jpg" alt=""><figcaption>s</figcaption></figure></div>
+    </div>
+  </div>
+
+  <figure class="plate rv">
+    <img src="static/images/figures/pipeline.png" alt="Overview of RnV" class="zoom">
+    <figcaption><b>Overview of RnV.</b> (a) Makeup alone misleads face recognition: raw ArcFace similarity falls below τ = 0.7 for 30% of identity-preserving outputs, whereas removing makeup first leaves only 2% falsely rejected. (b) <i>L</i><sub>rec</sub> pulls every output toward <i>r</i>, while <i>L</i><sub>sdi</sub> pushes back only if sim(<i>ŷ</i>, <i>s</i>) &lt; τ, excluding both degenerate solutions <i>ŷ</i> = <i>r</i> and <i>ŷ</i> = <i>s</i>. (c) Training matches inference: both losses backpropagate into the delivered one-step image.</figcaption>
+  </figure>
+
+  <div class="split">
+    <div class="rv">
+      <h3 class="h3">Why the identity check is selective</h3>
+      <p class="body">Reconstruction alone is minimized by copying the reference portrait (<i>ŷ</i> = <i>r</i>); pulling <i>ŷ</i> toward <i>s</i> on every sample returns the unedited source (<i>ŷ</i> = <i>s</i>). Fine cosmetics keep improving as reconstruction error falls, whereas identity is a feasible region: once <i>ŷ</i> is the source person, moving closer to <i>s</i> only removes makeup.</p>
+      <div class="eq small">$$\min_\theta\;\mathbb{E}_{(s,r)}\big[\mathcal{L}_{\mathrm{rec}}(T_\theta(D(r),\hat{y}),r)\big]\quad\text{s.t.}\quad\mathrm{sim}(\hat{y},s)\ge\tau$$</div>
+      <p class="body dim">Near convergence, only 7.6% of training pairs at τ = 0.7 trigger a nonzero <i>L</i><sub>sdi</sub> gradient.</p>
+    </div>
+    <div class="tau rv">
+      <div class="tau-top"><span class="eyebrow">Identity threshold τ</span><div class="pills" id="tauPills"><button data-i="0">τ = 0.9</button><button data-i="1" class="on">τ = 0.7</button><button data-i="2">τ = 0.4</button></div></div>
+      <div class="tau-axis">
+        <figure><img src="static/images/method/tau_source.jpg" alt=""><figcaption>source · ŷ = s</figcaption></figure>
+        <div class="track" id="tauTrack" role="slider" tabindex="0" aria-label="identity threshold"><i></i><div class="ticks" id="tauTicks"></div><b id="tauDot"></b></div>
+        <figure><img src="static/images/method/tau_reference.jpg" alt=""><figcaption>reference · ŷ = r</figcaption></figure>
+      </div>
+      <div class="tau-out"><div class="tau-im"><img id="tauImg" src="static/images/method/tau_07.jpg" alt=""></div><div><b id="tauTitle">τ = 0.7 · default</b><p id="tauDesc"></p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= RESULTS ================= -->
+<section class="sec alt" id="results"><div class="wrap">
+  <div class="head rv"><div class="eyebrow">Qualitative comparison</div><h2>Against <em>twelve baselines</em></h2>
+    <p>Select a benchmark pair from MT, MT-Wild, LADN, or MF2K and a method on the right, then drag the divider to compare with the source.</p></div>
+  <div class="bench-tabs rv" id="cmpTabs"></div>
+  <div class="bench rv">
+    <div class="bench-in">
+      <figure>
+        <div class="hd-im" id="bSrcWrap" data-zoom="2.3" data-label="Source">
+          <img id="bSrc" alt="source">
+          <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8M11 8v6M8 11h6"/></svg></span>
+        </div>
+        <figcaption><span>Source</span></figcaption>
+      </figure>
+      <figure>
+        <div class="hd-im" id="bRefWrap" data-zoom="2.3" data-label="Reference">
+          <img id="bRef" alt="reference">
+          <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8M11 8v6M8 11h6"/></svg></span>
+        </div>
+        <figcaption><span>Reference</span></figcaption>
+      </figure>
+    </div>
+    <div class="bench-mid">
+      <div class="cmp" data-cmp id="bCmp">
+        <img class="base" id="bBase" alt="source">
+        <div class="cmp-top"><img id="bTop" alt="result"></div>
+        <div class="cmp-handle"></div>
+        <span class="tag l">Source</span><span class="tag r" id="bLabel">RnV (Ours)</span>
+      </div>
+    </div>
+    <div class="methods" id="methods"></div>
+  </div>
+</div></section>
+
+<!-- ================= QUANTITATIVE ================= -->
+<section class="sec" id="quantitative"><div class="wrap">
+  <div class="head rv"><div class="eyebrow">Quantitative evaluation</div><h2>Makeup fidelity <em>at one-step speed</em></h2>
+    <p>400 cross-identity test pairs on MT, MT-Wild, LADN, and MF2K (100 each). G / Q denote Gemini 4 Hydrogen and Qwen2.5-VL-72B-Instruct as evaluators.</p></div>
+
+  <div class="panel rv">
+    <div class="panel-head"><div><h3>Quality vs. latency</h3><span>Batch-1 A800 latency at each method's native resolution (log scale). Commercial APIs omitted.</span></div>
+      <div class="pills" id="scPills"><button data-m="msg" class="on">MSim<sup>G</sup></button><button data-m="msq">MSim<sup>Q</sup></button><button data-m="fid">FID</button></div></div>
+    <div id="scatter" class="scatter"></div>
+    <div class="legend"><span><i class="d gan"></i>GAN</span><span><i class="d diff"></i>Multi-step diffusion</span><span><i class="d ours"></i>RnV</span><span class="dim">marker size ∝ native resolution (256 / 512 / 1024)</span></div>
+  </div>
+
+  <div class="panel rv">
+    <div class="panel-head"><div><h3>Blind user study</h3><span>1,536 ratings from 16 participants on a 1–5 scale.</span></div>
+      <div class="pills" id="usPills"><button data-k="0" class="on">Makeup</button><button data-k="1">Identity</button><button data-k="2">Image quality</button></div></div>
+    <div class="hbars" id="userStudy"></div>
+  </div>
+</div></section>
+
+<!-- ================= BIBTEX ================= -->
+<section class="sec alt" id="bibtex"><div class="wrap narrow">
+  <div class="head rv"><div class="eyebrow">Citation</div><h2>BibTeX</h2></div>
+  <div class="bib is-soon rv"><button id="copyBib" type="button" style="display:none">Copy</button>
+<pre id="bibText">Coming soon.</pre></div>
+</div></section>
+
+<footer><div class="wrap"><div class="logo">R<i>n</i>V</div><p>Reconstruct and Verify · One-Step Diffusion for High-Fidelity Makeup Transfer</p></div></footer>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
